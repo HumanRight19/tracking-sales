@@ -2,12 +2,118 @@
 @tailwind components;
 @tailwind utilities;
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =========================================================
+   THEME
+========================================================= */
+
+:root {
+    /* Background */
+    --color-background: 248 250 252;
+
+    /* Surface */
+    --color-surface: 255 255 255;
+
+    /* Border */
+    --color-border: 226 232 240;
+
+    /* Text */
+    --color-text: 15 23 42;
+
+    /* Muted */
+    --color-muted: 100 116 139;
+
+    /* Primary */
+    --color-primary: 37 99 235;
+
+    /* Success */
+    --color-success: 16 185 129;
+
+    /* Warning */
+    --color-warning: 245 158 11;
+
+    /* Danger */
+    --color-danger: 239 68 68;
+}
+
+.dark {
+    --color-background: 2 6 23;
+
+    --color-surface: 15 23 42;
+
+    --color-border: 30 41 59;
+
+    --color-text: 248 250 252;
+
+    --color-muted: 148 163 184;
+
+    --color-primary: 59 130 246;
+
+    --color-success: 16 185 129;
+
+    --color-warning: 245 158 11;
+
+    --color-danger: 248 113 113;
+}
+
+* {
+    min-width: 0;
+}
+
 html {
     scroll-behavior: smooth;
 }
 
 body {
     @apply bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100;
+    overflow-x: hidden;
+    max-width: 100%;
+
+    background-color: rgb(var(--color-background));
+    color: rgb(var(--color-text));
+
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+/* =========================================================
+   UTILITIES
+========================================================= */
+
+@utility bg-surface {
+    background-color: rgb(var(--color-surface));
+}
+
+@utility border-default {
+    border-color: rgb(var(--color-border));
+}
+
+@utility text-muted {
+    color: rgb(var(--color-muted));
+}
+
+@utility bg-primary {
+    background-color: rgb(var(--color-primary));
+}
+
+@utility text-primary {
+    color: rgb(var(--color-primary));
+}
+
+@utility shadow-soft {
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+}
+
+/* =========================================================
+   PAGE CONTAINER
+========================================================= */
+
+.page-container {
+    @apply mx-auto w-full max-w-7xl p-4 lg:p-6;
+}
+
+.dark .shadow-soft {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
 }
 
 .glass-effect {
