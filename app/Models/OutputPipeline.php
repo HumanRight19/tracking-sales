@@ -23,4 +23,12 @@ class OutputPipeline extends Model
     {
         return $this->belongsTo(Lkh::class, 'id_lkh');
     }
+
+    public function tindakLanjut()
+    {
+        return $this->belongsTo(
+            RefTindakLanjutProsesPipeline::class,
+            'id_ref_tindak_lanjut_pipeline'
+        );
+    }
 }

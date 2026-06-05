@@ -10,42 +10,53 @@
     {{-- Header --}}
     <div class="flex items-start justify-between gap-4">
 
-        <div class="flex items-center gap-4">
+        <div class="min-w-0">
 
-            {{-- Avatar --}}
-            <div
+            <h3
                 class="
-                    flex h-14 w-14 items-center justify-center
-                    rounded-2xl
-                    bg-blue-100
-                    text-lg font-bold text-blue-700
-                    dark:bg-blue-500/20 dark:text-blue-300
+                    truncate
+                    font-semibold
                 "
-            >
-                A
-            </div>
 
-            <div>
+                x-text="item.sales_name"
+            ></h3>
 
-                <h3 class="font-semibold">
-                    Aldo
-                </h3>
+            <p
+                class="
+                    truncate
+                    text-sm text-slate-500
+                    dark:text-slate-400
+                "
 
-                <p class="text-sm text-slate-500 dark:text-slate-400">
-                    Staf Pemasar
-                </p>
-
-            </div>
+                x-text="item.daprok_name"
+            ></p>
 
         </div>
 
-        {{-- Status --}}
-        <x-badges.status status="proses" />
+        <span
+            class="
+                inline-flex items-center
+                rounded-xl px-3 py-1
+                text-xs font-semibold
+            "
+
+            :class="
+                item.validated
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+                    : 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
+            "
+
+            x-text="
+                item.validated
+                    ? 'Validated'
+                    : 'Pending'
+            "
+        ></span>
 
     </div>
 
-    {{-- Stats --}}
-    <div class="mt-5 grid grid-cols-3 gap-3">
+    {{-- Metrics --}}
+    <div class="mt-5 grid grid-cols-2 gap-3">
 
         <div
             class="
@@ -55,12 +66,17 @@
         >
 
             <p class="text-xs text-slate-500">
-                Visit
+                Prospek
             </p>
 
-            <h4 class="mt-1 text-lg font-bold">
-                12
-            </h4>
+            <h4
+                class="mt-1 text-lg font-bold"
+                x-text="
+                    Number(
+                        item.prospek ?? 0
+                    ).toLocaleString()
+                "
+            ></h4>
 
         </div>
 
@@ -72,29 +88,18 @@
         >
 
             <p class="text-xs text-slate-500">
-                Closing
+                Booking
             </p>
 
-            <h4 class="mt-1 text-lg font-bold">
-                4
-            </h4>
-
-        </div>
-
-        <div
-            class="
-                rounded-2xl bg-slate-100 p-3
-                dark:bg-slate-800
-            "
-        >
-
-            <p class="text-xs text-slate-500">
-                Pending
-            </p>
-
-            <h4 class="mt-1 text-lg font-bold">
-                3
-            </h4>
+            <h4
+                class="mt-1 text-lg font-bold"
+                x-text="
+                    'Rp ' +
+                    Number(
+                        item.booking ?? 0
+                    ).toLocaleString('id-ID')
+                "
+            ></h4>
 
         </div>
 
@@ -103,34 +108,51 @@
     {{-- Footer --}}
     <div
         class="
-            mt-5 flex items-center justify-between
-            rounded-2xl
+            mt-5 rounded-2xl
             bg-slate-100 px-4 py-3
             dark:bg-slate-800
         "
     >
 
-        <div>
+        <div class="space-y-2 text-sm">
 
-            <p class="text-xs text-slate-500">
-                Last Activity
-            </p>
+            <div
+                class="
+                    flex justify-between
+                    gap-3
+                "
+            >
 
-            <p class="text-sm font-medium">
-                5 menit lalu
-            </p>
+                <span class="text-slate-500">
+                    Visited
+                </span>
+
+                <span
+                    class="font-medium"
+                    x-text="item.visited_at"
+                ></span>
+
+            </div>
+
+            <div
+                class="
+                    flex justify-between
+                    gap-3
+                "
+            >
+
+                <span class="text-slate-500">
+                    Submitted
+                </span>
+
+                <span
+                    class="font-medium"
+                    x-text="item.submitted_at"
+                ></span>
+
+            </div>
 
         </div>
-
-        <button
-            class="
-                rounded-xl bg-blue-600 px-4 py-2
-                text-sm font-semibold text-white
-                transition hover:bg-blue-700
-            "
-        >
-            Detail
-        </button>
 
     </div>
 

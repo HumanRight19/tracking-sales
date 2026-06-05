@@ -11,27 +11,93 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('daprok_dealer', function (Blueprint $table) {
+
             $table->uuid('id')->primary();
 
-            $table->uuid('id_daprok')->unique(); // 1–1
+            $table->uuid('id_daprok')->unique();
+
+            /*
+            |--------------------------------------------------------------------------
+            | BASIC INFORMATION
+            |--------------------------------------------------------------------------
+            */
 
             $table->string('nama_dealer');
+
             $table->string('nama_pic');
-            $table->string('no_telp_pic');
 
-            $table->string('jenis_kendaraan'); // motor / mobil
-            $table->integer('jumlah_potensi')->nullable();
+            $table->string('no_telp_pic', 25);
 
-            $table->string('lokasi');
+            /*
+            |--------------------------------------------------------------------------
+            | BUSINESS
+            |--------------------------------------------------------------------------
+            */
 
-            $table->string('program_promo')->nullable();
+            $table->string('jenis_kendaraan');
+
+            $table->unsignedInteger('jumlah_potensi')
+                ->nullable();
+
             $table->string('status_potensi');
-            $table->string('keterangan');
 
-            $table->decimal('latitude', 10, 7)->nullable();
-            $table->decimal('longitude', 10, 7)->nullable();
+            /*
+            |--------------------------------------------------------------------------
+            | LOCATION
+            |--------------------------------------------------------------------------
+            */
+
+            $table->text('alamat');
+
+            $table->decimal('latitude', 11, 8)
+                ->nullable();
+
+            $table->decimal('longitude', 11, 8)
+                ->nullable();
+
+            $table->decimal('radius_toleransi_meter', 8, 2)
+                ->default(75);
+
+            /*
+            |--------------------------------------------------------------------------
+            | PROMOTION
+            |--------------------------------------------------------------------------
+            */
+
+            $table->text('program_promo')
+                ->nullable();
+
+            $table->text('keterangan')
+                ->nullable();
+
+            /*
+            |--------------------------------------------------------------------------
+            | OPERATIONAL
+            |--------------------------------------------------------------------------
+            */
+
+            $table->timestamp('last_visit_at')
+                ->nullable();
 
             $table->timestamps();
+
+            /*
+            |--------------------------------------------------------------------------
+            | INDEX
+            |--------------------------------------------------------------------------
+            */
+
+            $table->index('status_potensi');
+
+            $table->index('jenis_kendaraan');
+
+            $table->index('last_visit_at');
+
+            /*
+            |--------------------------------------------------------------------------
+            | FOREIGN KEY
+            |--------------------------------------------------------------------------
+            */
 
             $table->foreign('id_daprok')
                 ->references('id')

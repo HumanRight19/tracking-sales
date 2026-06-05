@@ -1,22 +1,56 @@
 <?php
 
 namespace Database\Seeders;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class StatusOutcomeSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         DB::table('ref_status_outcome')->insert([
-            ['id' => Str::uuid(), 'status_outcome' => 'normal'],
-            ['id' => Str::uuid(), 'status_outcome' => 'closing'],
-            ['id' => Str::uuid(), 'status_outcome' => 'list_merah'],
+
+            [
+                'id' => Str::uuid(),
+
+                'kode_outcome' => 'NORMAL',
+
+                'nama_outcome' => 'Normal',
+
+                'is_active' => true,
+
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+
+            [
+                'id' => Str::uuid(),
+
+                'kode_outcome' => 'CLOSING',
+
+                'nama_outcome' => 'Closing',
+
+                'is_active' => true,
+
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+
+            [
+                'id' => Str::uuid(),
+
+                'kode_outcome' => 'LIST_MERAH',
+
+                'nama_outcome' => 'List Merah',
+
+                'is_active' => true,
+
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+
         ]);
     }
 }

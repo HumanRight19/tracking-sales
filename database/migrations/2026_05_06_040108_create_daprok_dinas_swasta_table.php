@@ -11,32 +11,102 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('daprok_dinas_swasta', function (Blueprint $table) {
+
             $table->uuid('id')->primary();
 
-            // relasi ke master
+            /*
+            |--------------------------------------------------------------------------
+            | RELATION
+            |--------------------------------------------------------------------------
+            */
+
             $table->uuid('id_daprok')->unique();
 
-            $table->string('nama_instansi');
-            $table->string('nama_pic');
-            $table->string('no_telp_pic');
+            /*
+            |--------------------------------------------------------------------------
+            | BASIC INFORMATION
+            |--------------------------------------------------------------------------
+            */
 
-            $table->integer('jumlah_karyawan')->nullable();
+            $table->string('nama_instansi');
+
+            $table->string('nama_pic');
+
+            $table->string('no_telp_pic', 25);
+
+            /*
+            |--------------------------------------------------------------------------
+            | BUSINESS INFORMATION
+            |--------------------------------------------------------------------------
+            */
+
+            $table->unsignedInteger('jumlah_karyawan')
+                ->nullable();
 
             $table->string('segment');
+
             $table->string('sistem_payroll');
 
-            $table->string('lokasi');
+            /*
+            |--------------------------------------------------------------------------
+            | LOCATION
+            |--------------------------------------------------------------------------
+            */
 
-            $table->integer('potensi_kredit')->nullable();
-            $table->bigInteger('potensi_dana')->nullable();
+            $table->text('alamat');
 
-            $table->string('range_gaji')->nullable();
+            $table->decimal('latitude', 11, 8)
+                ->nullable();
+
+            $table->decimal('longitude', 11, 8)
+                ->nullable();
+
+            $table->decimal('radius_toleransi_meter', 8, 2)
+                ->default(100);
+
+            /*
+            |--------------------------------------------------------------------------
+            | POTENTIAL
+            |--------------------------------------------------------------------------
+            */
+
+            $table->unsignedInteger('potensi_kredit')
+                ->nullable();
+
+            $table->bigInteger('potensi_dana')
+                ->nullable();
+
+            $table->string('range_gaji')
+                ->nullable();
+
             $table->string('status_potensi');
 
-            $table->decimal('latitude', 10, 7)->nullable();
-            $table->decimal('longitude', 10, 7)->nullable();
+            /*
+            |--------------------------------------------------------------------------
+            | OPERATIONAL
+            |--------------------------------------------------------------------------
+            */
+
+            $table->timestamp('last_visit_at')
+                ->nullable();
 
             $table->timestamps();
+
+            /*
+            |--------------------------------------------------------------------------
+            | INDEX
+            |--------------------------------------------------------------------------
+            */
+
+            $table->index('status_potensi');
+
+            $table->index('last_visit_at');
+
+            /*
+            |--------------------------------------------------------------------------
+            | FOREIGN KEY
+            |--------------------------------------------------------------------------
+            */
 
             $table->foreign('id_daprok')
                 ->references('id')

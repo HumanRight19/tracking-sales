@@ -1,9 +1,9 @@
-<x-layout.supervisor>
+<x-supervisor-layout>
 
     <div class="space-y-6">
 
         {{-- ===================================================== --}}
-        {{-- Header --}}
+        {{-- HEADER --}}
         {{-- ===================================================== --}}
 
         <div
@@ -15,9 +15,14 @@
             "
         >
 
-            <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div
+                class="
+                    flex flex-col gap-5
+                    lg:flex-row lg:items-center lg:justify-between
+                "
+            >
 
-                {{-- Left --}}
+                {{-- LEFT --}}
                 <div>
 
                     <div class="flex items-center gap-3">
@@ -31,10 +36,12 @@
                                 rounded-full bg-amber-100
                                 px-3 py-1 text-xs font-bold
                                 text-amber-700
-                                dark:bg-amber-500/20 dark:text-amber-300
+                                dark:bg-amber-500/20
+                                dark:text-amber-300
                             "
                         >
-                            12 Pending
+                            <span x-text="stats.pending"></span>
+                            Pending
                         </div>
 
                     </div>
@@ -45,10 +52,14 @@
 
                 </div>
 
-                {{-- Right --}}
-                <div class="flex flex-wrap items-center gap-3">
+                {{-- FILTER --}}
+                <form
+                    method="GET"
+                    action="{{ route('supervisor.approval.index') }}"
+                    class="flex flex-col gap-3 lg:flex-row"
+                >
 
-                    {{-- Search --}}
+                    {{-- SEARCH --}}
                     <div class="relative">
 
                         <x-heroicon-o-magnifying-glass
@@ -60,9 +71,12 @@
 
                         <input
                             type="text"
+                            name="search"
+                            value="{{ request('search') }}"
                             placeholder="Cari sales atau instansi..."
                             class="
-                                w-72 rounded-2xl border border-default
+                                w-full lg:w-72
+                                rounded-2xl border border-default
                                 bg-surface py-3 pl-11 pr-4
                                 text-sm shadow-soft
                                 focus:outline-none
@@ -71,8 +85,9 @@
 
                     </div>
 
-                    {{-- Sales --}}
+                    {{-- STATUS --}}
                     <select
+                        name="status"
                         class="
                             rounded-2xl border border-default
                             bg-surface px-4 py-3
@@ -80,236 +95,169 @@
                             focus:outline-none
                         "
                     >
-                        <option>Semua Sales</option>
-                        <option>Aldo</option>
-                        <option>Rina</option>
+
+                        <option value="">
+                            Semua Status
+                        </option>
+
+                        <option
+                            value="PENDING"
+                            @selected(request('status') === 'PENDING')
+                        >
+                            Pending
+                        </option>
+
+                        <option
+                            value="APPROVED"
+                            @selected(request('status') === 'APPROVED')
+                        >
+                            Approved
+                        </option>
+
+                        <option
+                            value="REJECTED"
+                            @selected(request('status') === 'REJECTED')
+                        >
+                            Rejected
+                        </option>
+
+                        <option
+                            value="REVISION"
+                            @selected(request('status') === 'REVISION')
+                        >
+                            Revision
+                        </option>
+
                     </select>
 
-                    {{-- Status --}}
-                    <select
-                        class="
-                            rounded-2xl border border-default
-                            bg-surface px-4 py-3
-                            text-sm shadow-soft
-                            focus:outline-none
-                        "
-                    >
-                        <option>Semua Status</option>
-                        <option>Pending</option>
-                        <option>Approved</option>
-                        <option>Rejected</option>
-                        <option>Revisi</option>
-                    </select>
+                    <x-ui.button type="submit">
+                        Filter
+                    </x-ui.button>
 
-                </div>
+                </form>
 
             </div>
 
         </div>
 
         {{-- ===================================================== --}}
-        {{-- Statistics --}}
+        {{-- STATISTICS --}}
         {{-- ===================================================== --}}
 
         <div class="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
 
-            {{-- Pending --}}
-            <div
-                class="
-                    rounded-3xl border border-default
-                    bg-surface p-5 shadow-soft
-                "
-            >
+            <x-cards.stat-card
+                title="Pending Approval"
+                ::value="stats.pending"
+                icon="clipboard-document-check"
+                color="amber"
+            />
 
-                <div class="flex items-start justify-between">
+            <x-cards.stat-card
+                title="Approved"
+                ::value="stats.approved"
+                icon="check-badge"
+                color="emerald"
+            />
 
-                    <div>
+            <x-cards.stat-card
+                title="Rejected"
+                ::value="stats.rejected"
+                icon="x-circle"
+                color="red"
+            />
 
-                        <p class="text-sm text-muted">
-                            Pending Approval
-                        </p>
-
-                        <h3 class="mt-3 text-4xl font-bold">
-                            12
-                        </h3>
-
-                    </div>
-
-                    <div
-                        class="
-                            flex h-14 w-14 items-center justify-center
-                            rounded-2xl
-                            bg-amber-100 text-amber-600
-                            dark:bg-amber-500/20 dark:text-amber-300
-                        "
-                    >
-
-                        <x-heroicon-o-clipboard-document-check class="h-7 w-7" />
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            {{-- Approved --}}
-            <div
-                class="
-                    rounded-3xl border border-default
-                    bg-surface p-5 shadow-soft
-                "
-            >
-
-                <div class="flex items-start justify-between">
-
-                    <div>
-
-                        <p class="text-sm text-muted">
-                            Aproved Today
-                        </p>
-
-                        <h3 class="mt-3 text-4xl font-bold">
-                            8
-                        </h3>
-
-                    </div>
-
-                    <div
-                        class="
-                            flex h-14 w-14 items-center justify-center
-                            rounded-2xl
-                            bg-amber-100 text-amber-600
-                            dark:bg-amber-500/20 dark:text-amber-300
-                        "
-                    >
-
-                        <x-heroicon-o-clipboard-document-check class="h-7 w-7" />
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            {{-- Rejected --}}
-            <div
-                class="
-                    rounded-3xl border border-default
-                    bg-surface p-5 shadow-soft
-                "
-            >
-
-                <div class="flex items-start justify-between">
-
-                    <div>
-
-                        <p class="text-sm text-muted">
-                            Rejected
-                        </p>
-
-                        <h3 class="mt-3 text-4xl font-bold">
-                            2
-                        </h3>
-
-                    </div>
-
-                    <div
-                        class="
-                            flex h-14 w-14 items-center justify-center
-                            rounded-2xl
-                            bg-amber-100 text-amber-600
-                            dark:bg-amber-500/20 dark:text-amber-300
-                        "
-                    >
-
-                        <x-heroicon-o-clipboard-document-check class="h-7 w-7" />
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            {{-- Revisi --}}
-            <div
-                class="
-                    rounded-3xl border border-default
-                    bg-surface p-5 shadow-soft
-                "
-            >
-
-                <div class="flex items-start justify-between">
-
-                    <div>
-
-                        <p class="text-sm text-muted">
-                            Revisi
-                        </p>
-
-                        <h3 class="mt-3 text-4xl font-bold">
-                            3
-                        </h3>
-
-                    </div>
-
-                    <div
-                        class="
-                            flex h-14 w-14 items-center justify-center
-                            rounded-2xl
-                            bg-amber-100 text-amber-600
-                            dark:bg-amber-500/20 dark:text-amber-300
-                        "
-                    >
-
-                        <x-heroicon-o-clipboard-document-check class="h-7 w-7" />
-
-                    </div>
-
-                </div>
-
-            </div>
+            <x-cards.stat-card
+                title="Revision"
+                ::value="stats.revision"
+                icon="arrow-path"
+                color="blue"
+            />
 
         </div>
 
         {{-- ===================================================== --}}
-        {{-- Approval Workspace --}}
+        {{-- APPROVAL WORKSPACE --}}
         {{-- ===================================================== --}}
-
-        <div class="flex items-center justify-between">
-
-            <div>
-
-                <h2 class="text-xl font-bold">
-                    Approval Queue
-                </h2>
-
-                <p class="mt-1 text-sm text-muted">
-                    Prioritas persetujuan terbaru
-                </p>
-
-            </div>
-
-            <div
-                class="
-                    rounded-2xl border border-default
-                    bg-surface px-4 py-2
-                    text-sm font-medium
-                "
-            >
-                12 Pending Approval
-            </div>
-
-        </div>
 
         <div
-            x-data="{
-                selectedApproval: {
-                    sales: 'Aldo',
-                    company: 'PT Maju Bersama',
-                    time: '13 Mei 2026 • 09:00',
-                    status: 'pending'
-                }
-            }"
+
+            x-data="approvalWorkspace({
+
+                stats: @js($stats),
+
+                approvals: @js(
+
+                    $approvals->map(function ($approval) {
+
+                        return [
+
+                            'id' => $approval->id,
+
+                            'uuid' => $approval->uuid,
+
+                            'sales' =>
+                                $approval->user?->nama_user,
+
+                            'company' =>
+                                $approval->daprok?->nama_instansi,
+
+                            'date' =>
+                                optional(
+                                    $approval->tanggal_rencana_pelaksanaan
+                                )?->format('d M Y'),
+
+                            'follow_up' =>
+                                $approval->level_follow_up,
+
+                            'note' =>
+                                $approval->catatan_sales,
+
+                            'approval_status' =>
+                                $approval->id_ref_approval_status,
+
+                            'approval_badge' => match (
+                                $approval->id_ref_approval_status
+                            ) {
+
+                                'APPROVED' =>
+                                    'approved',
+
+                                'REJECTED' =>
+                                    'rejected',
+
+                                'REVISION' =>
+                                    'revision',
+
+                                default =>
+                                    'pending_approval',
+                            },
+
+                            'approve_url' => route(
+                                'supervisor.approval.approve',
+                                $approval
+                            ),
+
+                            'reject_url' => route(
+                                'supervisor.approval.reject',
+                                $approval
+                            ),
+
+                            'revision_url' => route(
+                                'supervisor.approval.revision',
+                                $approval
+                            ),
+                        ];
+                    })
+                ),
+
+                selected: @js(
+                    $selectedApproval?->uuid
+                ),
+
+            })"
+
+            x-init="startPolling()"
 
             class="
                 grid gap-6
@@ -320,201 +268,494 @@
             {{-- LEFT SIDE --}}
             <div class="space-y-4">
 
-                <x-supervisor.approval-card
-                    sales="Aldo"
-                    company="PT Maju Bersama"
-                    x-on:click="
-                        selectedApproval = {
-                            sales: 'Aldo',
-                            company: 'PT Maju Bersama',
-                            time: '13 Mei 2026 • 09:00',
-                            status: 'pending'
-                        }
-                    "
-                />
+                <template
+                    x-for="approval in approvals"
+                    :key="approval.uuid"
+                >
 
-                <x-supervisor.approval-card
-                    sales="Rina"
-                    company="PT Sumber Rejeki"
-                    x-on:click="
-                        selectedApproval = {
-                            sales: 'Rina',
-                            company: 'PT Sumber Rejeki',
-                            time: '13 Mei 2026 • 10:30',
-                            status: 'pending'
-                        }
-                    "
-                />
+                    <div
 
-                <x-supervisor.approval-card
-                    sales="Budi"
-                    company="PT Makmur Jaya"
-                    x-on:click="
-                        selectedApproval = {
-                            sales: 'Budi',
-                            company: 'PT Makmur Jaya',
-                            time: '13 Mei 2026 • 11:20',
-                            status: 'pending'
-                        }
-                    "
-                />
+                        x-on:click="
+                            selectApproval(approval)
+                        "
+
+                        x-bind:class="
+                            selectedApproval?.uuid === approval.uuid
+                            ? 'ring-2 ring-emerald-500 scale-[0.98]'
+                            : ''
+                        "
+
+                        class="
+                            cursor-pointer rounded-3xl
+                            transition-all duration-200
+                        "
+                    >
+
+                        <x-supervisor.approval-card
+                            ::sales="approval.sales"
+                            ::company="approval.company"
+                        />
+
+                    </div>
+
+                </template>
 
             </div>
 
             {{-- RIGHT SIDE --}}
             <div
                 class="
+                    min-w-0
                     sticky top-24 hidden
-                    h-[calc(100vh-8rem)]
+                    max-h-[calc(100vh-8rem)]
                     overflow-hidden
                     rounded-3xl border border-default
                     bg-surface shadow-soft
                     xl:flex xl:flex-col
                 "
-            ></div>
-
-            {{-- Header --}}
-            <div
-                class="
-                    border-b border-default
-                    p-6
-                "
             >
 
-                <div class="flex items-start justify-between">
+                <template x-if="selectedApproval">
 
-                    <div>
+                    <div class="flex h-full flex-col">
 
-                        <h2
-                            x-text="selectedApproval.company"
-                            class="text-2xl font-bold"
-                        ></h2>
+                        {{-- HEADER --}}
+                        <div
+                            class="
+                                border-b border-default
+                                p-6
+                            "
+                        >
 
-                        <p
-                            x-text="'Sales: ' + selectedApproval.sales"
-                            class="mt-2 text-sm text-muted"
-                        ></p>
+                            <div class="flex items-start justify-between">
+
+                                <div>
+
+                                    <h2
+                                        class="text-2xl font-bold"
+                                        x-text="selectedApproval.company"
+                                    ></h2>
+
+                                    <p class="mt-2 text-sm text-muted">
+
+                                        Sales:
+                                        <span
+                                            x-text="selectedApproval.sales"
+                                        ></span>
+
+                                    </p>
+
+                                </div>
+
+                                <x-badges.status
+                                    ::status="selectedApproval.approval_badge"
+                                />
+
+                            </div>
+
+                        </div>
+
+                        {{-- CONTENT --}}
+                        <div class="flex-1 space-y-6 overflow-y-auto p-6">
+
+                            <x-forms.section
+                                title="Informasi Kunjungan"
+                                description="Detail pengajuan RKH"
+                            >
+
+                                <div class="grid gap-4 lg:grid-cols-2">
+
+                                    <div
+                                        class="
+                                            rounded-2xl bg-slate-100
+                                            p-4 dark:bg-slate-800
+                                        "
+                                    >
+
+                                        <p class="text-xs text-muted">
+                                            Tanggal
+                                        </p>
+
+                                        <h3
+                                            class="mt-2 text-lg font-bold"
+                                            x-text="selectedApproval.date"
+                                        ></h3>
+
+                                    </div>
+
+                                    <div
+                                        class="
+                                            rounded-2xl bg-slate-100
+                                            p-4 dark:bg-slate-800
+                                        "
+                                    >
+
+                                        <p class="text-xs text-muted">
+                                            Follow Up Level
+                                        </p>
+
+                                        <h3
+                                            class="mt-2 text-lg font-bold"
+                                            x-text="selectedApproval.follow_up"
+                                        ></h3>
+
+                                    </div>
+
+                                </div>
+
+                            </x-forms.section>
+
+                            <x-forms.section
+                                title="Catatan Sales"
+                                description="Keterangan dari sales"
+                            >
+
+                                <div
+                                    class="
+                                        rounded-2xl bg-slate-100
+                                        p-4 text-sm
+                                        dark:bg-slate-800
+                                    "
+                                >
+
+                                    <p
+                                        x-text="
+                                            selectedApproval.note
+                                            || 'Tidak ada catatan.'
+                                        "
+                                    ></p>
+
+                                </div>
+
+                            </x-forms.section>
+
+                        </div>
+
+                        {{-- FOOTER --}}
+                        <div
+                            class="
+                                flex items-center justify-end gap-3
+                                border-t border-default
+                                p-6
+                            "
+                        >
+
+                            <button
+                                type="button"
+                                x-on:click="openModal('reject')"
+                                class="
+                                    rounded-2xl bg-red-500
+                                    px-5 py-3 text-sm font-semibold
+                                    text-white
+                                "
+                            >
+                                Reject
+                            </button>
+
+                            <button
+                                type="button"
+                                x-on:click="openModal('revision')"
+                                class="
+                                    rounded-2xl bg-slate-200
+                                    px-5 py-3 text-sm font-semibold
+                                    dark:bg-slate-700
+                                "
+                            >
+                                Revisi
+                            </button>
+
+                            <form
+                                method="POST"
+                                x-bind:action="selectedApproval?.approve_url"
+                                x-on:submit="loading = true"
+                            >
+
+                                @csrf
+
+                                <button
+                                    type="submit"
+                                    x-bind:disabled="loading"
+                                    class="
+                                        rounded-2xl bg-emerald-600
+                                        px-5 py-3 text-sm font-semibold
+                                        text-white
+                                        disabled:cursor-not-allowed
+                                        disabled:opacity-50
+                                    "
+                                >
+
+                                    <span x-show="!loading">
+                                        Approve
+                                    </span>
+
+                                    <span x-show="loading">
+                                        Processing...
+                                    </span>
+
+                                </button>
+
+                            </form>
+
+                        </div>
 
                     </div>
 
-                    <x-badges.status status="pending_approval" />
+                </template>
+
+            </div>
+
+            {{-- MODAL --}}
+            <div
+                x-show="modal.open"
+                x-transition.opacity
+
+                class="
+                    fixed inset-0 z-[999]
+                    flex items-center justify-center
+                    bg-black/50 p-5
+                "
+            >
+
+                <div
+                    x-transition
+                    x-on:click.outside="closeModal()"
+
+                    class="
+                        w-full max-w-lg
+                        rounded-3xl bg-surface
+                        p-6 shadow-2xl
+                    "
+                >
+
+                    <div class="flex items-start justify-between">
+
+                        <div>
+
+                            <h2
+                                class="text-2xl font-bold"
+
+                                x-text="
+                                    modal.type === 'reject'
+                                    ? 'Reject RKH'
+                                    : 'Revisi RKH'
+                                "
+                            ></h2>
+
+                            <p class="mt-2 text-sm text-muted">
+                                Berikan alasan untuk tindakan ini
+                            </p>
+
+                        </div>
+
+                        <button
+                            x-on:click="closeModal()"
+                            class="text-muted"
+                        >
+                            ✕
+                        </button>
+
+                    </div>
+
+                    <form
+                        method="POST"
+
+                        x-bind:action="
+                            modal.type === 'reject'
+                            ? selectedApproval?.reject_url
+                            : selectedApproval?.revision_url
+                        "
+
+                        x-on:submit="loading = true"
+
+                        class="mt-6 space-y-4"
+                    >
+
+                        @csrf
+
+                        <textarea
+                            name="note"
+                            required
+                            rows="5"
+                            placeholder="Masukkan catatan..."
+                            class="
+                                w-full rounded-2xl border border-default
+                                bg-surface p-4 text-sm
+                                focus:outline-none
+                            "
+                        ></textarea>
+
+                        <div class="flex justify-end gap-3">
+
+                            <button
+                                type="button"
+                                x-on:click="closeModal()"
+                                class="
+                                    rounded-2xl border border-default
+                                    px-5 py-3 text-sm font-semibold
+                                "
+                            >
+                                Batal
+                            </button>
+
+                            <button
+                                type="submit"
+
+                                x-bind:disabled="loading"
+
+                                class="
+                                    rounded-2xl px-5 py-3
+                                    text-sm font-semibold text-white
+                                    disabled:cursor-not-allowed
+                                    disabled:opacity-50
+                                "
+
+                                x-bind:class="
+                                    modal.type === 'reject'
+                                    ? 'bg-red-500'
+                                    : 'bg-blue-600'
+                                "
+                            >
+
+                                <span x-show="!loading">
+
+                                    <span
+                                        x-text="
+                                            modal.type === 'reject'
+                                            ? 'Reject'
+                                            : 'Kirim Revisi'
+                                        "
+                                    ></span>
+
+                                </span>
+
+                                <span x-show="loading">
+                                    Processing...
+                                </span>
+
+                            </button>
+
+                        </div>
+
+                    </form>
 
                 </div>
 
             </div>
 
-            {{-- Content --}}
-            <div class="flex-1 space-y-6 overflow-y-auto p-6">
-
-                {{-- Informasi --}}
-                <x-forms.section
-                    title="Informasi Kunjungan"
-                    description="Detail pengajuan RKH"
-                >
-
-                    <div class="grid gap-4 lg:grid-cols-2">
-
-                        <div
-                            class="
-                                rounded-2xl bg-slate-100
-                                p-4 dark:bg-slate-800
-                            "
-                        >
-
-                            <p class="text-xs text-muted">
-                                Tanggal
-                            </p>
-
-                            <h3 class="mt-2 text-lg font-bold">
-                                13 Mei 2026
-                            </h3>
-
-                        </div>
-
-                        <div
-                            class="
-                                rounded-2xl bg-slate-100
-                                p-4 dark:bg-slate-800
-                            "
-                        >
-
-                            <p class="text-xs text-muted">
-                                Jam
-                            </p>
-
-                            <h3 class="mt-2 text-lg font-bold">
-                                09:00 WIB
-                            </h3>
-
-                        </div>
-
-                    </div>
-
-                </x-forms.section>
-
-                {{-- Timeline --}}
-                <x-forms.section
-                    title="Timeline Aktivitas"
-                    description="Aktivitas terbaru sales"
-                >
-
-                    <div class="space-y-4">
-
-                        <x-timeline.item
-                            title="RKH dibuat"
-                            time="08:30"
-                            status="terjadwal"
-                        >
-                            Sales membuat pengajuan kunjungan
-                        </x-timeline.item>
-
-                        <x-timeline.item
-                            title="Menunggu approval"
-                            time="09:00"
-                            status="pending_approval"
-                        >
-                            Menunggu supervisor
-                        </x-timeline.item>
-
-                    </div>
-
-                </x-forms.section>
-
-            </div>
-
-            {{-- Footer --}}
-            <div
-                class="
-                    flex items-center justify-end gap-3
-                    border-t border-default
-                    p-6
-                "
-            >
-
-                <x-ui.button
-                    variant="secondary"
-                >
-                    Revisi
-                </x-ui.button>
-
-                <x-ui.button>
-                    Approve
-                </x-ui.button>
-
-            </div>
-
-        </div>
         </div>
 
-                {{-- Card --}}
-                <x-supervisor.approval-card />
+    </div>
 
-                <x-supervisor.approval-card />
+    <script>
 
-                <x-supervisor.approval-card />
+        function approvalWorkspace(payload) {
 
-            </div>
+            const selectedApproval =
 
-        </div>
+                payload.approvals.find(
+                    item => item.uuid === payload.selected
+                )
 
-</x-layout.supervisor>
+                ?? payload.approvals[0]
+
+                ?? null;
+
+            return {
+
+                stats:
+                    payload.stats,
+
+                approvals:
+                    payload.approvals,
+
+                selectedApproval,
+
+                loading: false,
+
+                modal: {
+
+                    open: false,
+
+                    type: null,
+                },
+
+                selectApproval(data) {
+
+                    this.selectedApproval = data;
+                },
+
+                openModal(type) {
+
+                    this.modal.open = true;
+
+                    this.modal.type = type;
+                },
+
+                closeModal() {
+
+                    this.modal.open = false;
+
+                    this.modal.type = null;
+
+                    this.loading = false;
+                },
+
+                async startPolling() {
+
+                    setInterval(async () => {
+
+                        try {
+
+                            const response = await fetch(
+
+                                '{{ route('supervisor.approval.polling') }}',
+
+                                {
+                                    headers: {
+                                        'X-Requested-With':
+                                            'XMLHttpRequest'
+                                    }
+                                }
+                            );
+
+                            const result =
+                                await response.json();
+
+                            this.stats =
+                                result.stats;
+
+                            this.approvals =
+                                result.approvals;
+
+                            if (this.selectedApproval) {
+
+                                const freshApproval =
+
+                                    result.approvals.find(
+
+                                        item =>
+
+                                            item.uuid
+                                            === this.selectedApproval.uuid
+                                    );
+
+                                if (freshApproval) {
+
+                                    this.selectedApproval =
+                                        freshApproval;
+                                }
+                            }
+
+                        } catch (error) {
+
+                            console.error(error);
+                        }
+
+                    }, 10000);
+                },
+            }
+        }
+
+    </script>
+
+</x-supervisor-layout>

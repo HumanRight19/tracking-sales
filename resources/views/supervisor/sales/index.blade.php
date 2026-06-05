@@ -1,56 +1,169 @@
-<x-layout.supervisor>
+<x-supervisor-layout>
 
     <div class="space-y-6">
 
         {{-- Header --}}
-        <div>
+        <div
+            class="
+                flex flex-col gap-4
+                lg:flex-row lg:items-center
+                lg:justify-between
+            "
+        >
 
-            <h1 class="text-3xl font-bold">
-                Sales Performance
-            </h1>
+            <div
+                class="
+                    flex flex-col gap-4
+                    lg:flex-row lg:items-center
+                    lg:justify-between
+                "
+            >
 
-            <p class="mt-1 text-slate-500 dark:text-slate-400">
-                Monitoring performa seluruh sales
-            </p>
+                <div>
+
+                    <h1 class="text-3xl font-bold">
+                        Sales Analytics
+                    </h1>
+
+                    <p class="mt-1 text-muted">
+                        Statistik performa seluruh sales
+                    </p>
+
+                </div>
+
+                <x-ui.export-button
+                    :excel="route('supervisor.export.sales.excel')"
+                    :pdf="route('supervisor.export.sales.pdf')"
+                />
+
+            </div>
 
         </div>
 
-        {{-- Grid --}}
-        <div class="grid gap-5 lg:grid-cols-3">
 
-            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft dark:border-slate-800 dark:bg-slate-900">
+        {{-- Statistics --}}
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
 
-                <p class="text-sm text-slate-500">
-                    Total Sales Aktif
-                </p>
+            <x-supervisor.analytics-stat
+                title="Total Kunjungan"
+                value="1,248"
+                growth="+18% bulan ini"
+                icon="map-pin"
+            />
 
-                <h3 class="mt-3 text-4xl font-bold">
-                    24
-                </h3>
+            <x-supervisor.analytics-stat
+                title="Closing"
+                value="312"
+                growth="+11% bulan ini"
+                icon="check-badge"
+            />
+
+            <x-supervisor.analytics-stat
+                title="Conversion Rate"
+                value="25%"
+                growth="+3% meningkat"
+                icon="chart-pie"
+            />
+
+            <x-supervisor.analytics-stat
+                title="Pending Approval"
+                value="28"
+                growth="Perlu review"
+                icon="clipboard-document-check"
+            />
+
+        </div>
+
+
+        {{-- Main Grid --}}
+        <div class="grid gap-6 xl:grid-cols-12">
+
+            {{-- LEFT --}}
+            <div class="space-y-6 xl:col-span-8">
+
+                {{-- Fake Analytics Chart --}}
+                <x-ui.section-card
+                    title="Performance Overview"
+                    description="Grafik aktivitas sales"
+                >
+
+                    <div
+                        class="
+                            relative h-[400px]
+                            overflow-hidden rounded-3xl
+                            bg-slate-100
+                            dark:bg-slate-900
+                        "
+                    >
+
+                        {{-- Fake Bars --}}
+                        <div
+                            class="
+                                absolute inset-x-0 bottom-0
+                                flex h-full items-end justify-around
+                                px-8 pb-8
+                            "
+                        >
+
+                            <div class="w-12 rounded-t-3xl bg-blue-500 h-[40%]"></div>
+
+                            <div class="w-12 rounded-t-3xl bg-blue-500 h-[70%]"></div>
+
+                            <div class="w-12 rounded-t-3xl bg-blue-500 h-[55%]"></div>
+
+                            <div class="w-12 rounded-t-3xl bg-blue-500 h-[90%]"></div>
+
+                            <div class="w-12 rounded-t-3xl bg-blue-500 h-[65%]"></div>
+
+                            <div class="w-12 rounded-t-3xl bg-blue-500 h-[80%]"></div>
+
+                        </div>
+
+                    </div>
+
+                </x-ui.section-card>
 
             </div>
 
-            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft dark:border-slate-800 dark:bg-slate-900">
 
-                <p class="text-sm text-slate-500">
-                    Closing Bulan Ini
-                </p>
+            {{-- RIGHT --}}
+            <div class="space-y-6 xl:col-span-4">
 
-                <h3 class="mt-3 text-4xl font-bold">
-                    132
-                </h3>
+                {{-- Ranking --}}
+                <x-ui.section-card
+                    title="Top Sales Ranking"
+                    description="Performa terbaik bulan ini"
+                >
 
-            </div>
+                    <div class="space-y-4">
 
-            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft dark:border-slate-800 dark:bg-slate-900">
+                        <x-supervisor.sales-ranking-item
+                            rank="1"
+                            name="Aldo"
+                            branch="Solo"
+                            closing="32"
+                            visit="71"
+                        />
 
-                <p class="text-sm text-slate-500">
-                    Rata-rata Visit
-                </p>
+                        <x-supervisor.sales-ranking-item
+                            rank="2"
+                            name="Rina"
+                            branch="Klaten"
+                            closing="28"
+                            visit="64"
+                        />
 
-                <h3 class="mt-3 text-4xl font-bold">
-                    18
-                </h3>
+                        <x-supervisor.sales-ranking-item
+                            rank="3"
+                            name="Budi"
+                            branch="Boyolali"
+                            closing="24"
+                            visit="53"
+                        />
+
+                    </div>
+
+                </x-ui.section-card>
 
             </div>
 
@@ -58,4 +171,4 @@
 
     </div>
 
-</x-layout.supervisor>
+</x-supervisor-layout>

@@ -12,12 +12,36 @@ class RefStatusProses extends Model
     protected $table = 'ref_status_proses';
 
     protected $primaryKey = 'id';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
+
+        'kode_status',
+
         'nama_status',
+
+        'is_active',
     ];
 
-    public $timestamps = false;
+    protected $casts = [
+
+        'is_active' => 'boolean',
+    ];
+
+    /*
+    |--------------------------------------------------------------------------
+    | RELATIONS
+    |--------------------------------------------------------------------------
+    */
+
+    public function rkh()
+    {
+        return $this->hasMany(
+            Rkh::class,
+            'id_ref_status_proses'
+        );
+    }
 }

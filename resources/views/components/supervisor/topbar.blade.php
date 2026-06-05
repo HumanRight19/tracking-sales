@@ -26,29 +26,7 @@
         <div class="flex items-center gap-3">
 
             {{-- Notification --}}
-            <button
-                class="
-                    relative flex h-12 w-12 items-center justify-center
-                    rounded-2xl
-                    bg-slate-100
-                    transition
-                    hover:bg-slate-200
-                    dark:bg-slate-800
-                    dark:hover:bg-slate-700
-                "
-            >
-
-                <x-heroicon-o-bell class="h-6 w-6" />
-
-                <span
-                    class="
-                        absolute right-2 top-2
-                        h-2.5 w-2.5 rounded-full
-                        bg-red-500
-                    "
-                ></span>
-
-            </button>
+            <x-supervisor.notification-bell />
 
             {{-- Dark Mode --}}
             <button

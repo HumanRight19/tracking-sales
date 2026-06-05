@@ -2,23 +2,80 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class StatusProsesSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         DB::table('ref_status_proses')->insert([
-            ['id' => Str::uuid(), 'nama_status' => 'terjadwal'],
-            ['id' => Str::uuid(), 'nama_status' => 'proses'],
-            ['id' => Str::uuid(), 'nama_status' => 'jadwal ulang'],
-            ['id' => Str::uuid(), 'nama_status' => 'selesai'],
+
+            [
+                'id' => Str::uuid(),
+
+                'kode_status' => 'TERJADWAL',
+
+                'nama_status' => 'Terjadwal',
+
+                'is_active' => true,
+
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+
+            [
+                'id' => Str::uuid(),
+
+                'kode_status' => 'PROSES',
+
+                'nama_status' => 'Proses',
+
+                'is_active' => true,
+
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+
+            [
+                'id' => Str::uuid(),
+
+                'kode_status' => 'SELESAI',
+
+                'nama_status' => 'Selesai',
+
+                'is_active' => true,
+
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+
+            [
+                'id' => Str::uuid(),
+
+                'kode_status' => 'JADWAL_ULANG',
+
+                'nama_status' => 'Jadwal Ulang',
+
+                'is_active' => true,
+
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+
+            [
+                'id' => Str::uuid(),
+
+                'kode_status' => 'DIBATALKAN',
+
+                'nama_status' => 'Dibatalkan',
+
+                'is_active' => true,
+
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
         ]);
     }
 }

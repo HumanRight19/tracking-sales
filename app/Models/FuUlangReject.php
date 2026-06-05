@@ -19,4 +19,12 @@ class FuUlangReject extends Model
         'tindak_lanjut_fu_ulang',
         'alasan_penolakan'
     ];
+
+    public function lkh()
+    {
+        return $this->belongsTo(
+            Lkh::class,
+            'id_lkh'
+        );
+    }
 }

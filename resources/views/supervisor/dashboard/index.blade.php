@@ -1,6 +1,17 @@
-<x-app-layout>
+<x-supervisor-layout>
 
-    <div class="space-y-6 p-4 lg:p-6">
+    <div
+        class="space-y-6 p-4 lg:p-6"
+        x-data="dashboardRealtime({
+            kpi: @js($kpi),
+            pendingApprovals: @js($pendingApprovals),
+            salesMonitoring: @js($salesMonitoring),
+            activities: @js($activities),
+        })"
+
+        x-init="init()"
+        x-on:destroy.window="destroy()"
+    >
 
         {{-- Header --}}
         <x-ui.section-header
@@ -8,40 +19,30 @@
             description="Monitoring aktivitas sales dan approval RKH"
         />
 
-        {{-- Top Statistics --}}
-        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {{-- KPI --}}
+        @include(
+            'supervisor.dashboard.partials.kpi'
+        )
 
-            {{-- Pending Approval --}}
-            <x-cards.stat-card
-                title="Pending Approval"
-                value="12"
-                icon="clipboard-document-check"
-                color="amber"
-            />
+        {{-- KPI Progress --}}
+        <div
+            class="
+                grid gap-6
+                xl:grid-cols-3
+            "
+        >
 
-            {{-- Total Closing --}}
-            <x-cards.stat-card
-                title="Total Closing"
-                value="28"
-                icon="check-badge"
-                color="emerald"
-            />
+            @include(
+                'supervisor.dashboard.partials.conversion-rate'
+            )
 
-            {{-- Overdue --}}
-            <x-cards.stat-card
-                title="Overdue"
-                value="5"
-                icon="clock"
-                color="red"
-            />
+            @include(
+                'supervisor.dashboard.partials.monthly-target'
+            )
 
-            {{-- Active Follow Up --}}
-            <x-cards.stat-card
-                title="Active Follow Up"
-                value="41"
-                icon="arrow-path"
-                color="blue"
-            />
+            @include(
+                'supervisor.dashboard.partials.performance-status'
+            )
 
         </div>
 
@@ -51,120 +52,26 @@
             {{-- Left --}}
             <div class="space-y-6 xl:col-span-8">
 
-                {{-- Pending Approval --}}
-                <x-ui.section-card
-                    title="Pending Approval"
-                    description="RKH yang membutuhkan persetujuan"
-                >
+                @include(
+                    'supervisor.dashboard.partials.pending-approval'
+                )
 
-                    <div class="space-y-4">
-
-                        <x-cards.approval-card />
-
-                        <x-cards.approval-card />
-
-                        <x-cards.approval-card />
-
-                    </div>
-
-                </x-ui.section-card>
-
-                {{-- Sales Monitoring --}}
-                <x-ui.section-card
-                    title="Sales Monitoring"
-                    description="Aktivitas seluruh sales"
-                >
-
-                    <div class="grid gap-4 lg:grid-cols-2">
-
-                        <x-cards.sales-monitor-card />
-
-                        <x-cards.sales-monitor-card />
-
-                        <x-cards.sales-monitor-card />
-
-                        <x-cards.sales-monitor-card />
-
-                    </div>
-
-                </x-ui.section-card>
+                @include(
+                    'supervisor.dashboard.partials.sales-monitoring'
+                )
 
             </div>
 
             {{-- Right --}}
-            <div class="space-y-6 xl:col-span-4">
+            <div class="space-y-6 xl:col-span-4 min-w-0">
 
-                {{-- Performance --}}
-                <x-ui.section-card
-                    title="Performance Statistics"
-                    description="Statistik kategori nasabah"
-                >
+                @include(
+                    'supervisor.dashboard.partials.performance-statistics'
+                )
 
-                    <div class="space-y-4">
-
-                        <x-ui.progress-item
-                            label="Hot"
-                            value="18"
-                            color="red"
-                        />
-
-                        <x-ui.progress-item
-                            label="Warm"
-                            value="31"
-                            color="amber"
-                        />
-
-                        <x-ui.progress-item
-                            label="Cold"
-                            value="22"
-                            color="blue"
-                        />
-
-                        <x-ui.progress-item
-                            label="Closing"
-                            value="12"
-                            color="emerald"
-                        />
-
-                    </div>
-
-                </x-ui.section-card>
-
-                {{-- Activity Timeline --}}
-                <x-ui.section-card
-                    title="Activity Timeline"
-                    description="Aktivitas terbaru"
-                >
-
-                    <div class="space-y-4">
-
-                        <x-timeline.item
-                            title="Aldo upload bukti kunjungan"
-                            time="10 menit lalu"
-                            status="proses"
-                        >
-                            PT Maju Bersama
-                        </x-timeline.item>
-
-                        <x-timeline.item
-                            title="Rina membuat RKH baru"
-                            time="25 menit lalu"
-                            status="terjadwal"
-                        >
-                            PT Sumber Rejeki
-                        </x-timeline.item>
-
-                        <x-timeline.item
-                            title="Budi closing nasabah"
-                            time="1 jam lalu"
-                            status="closing"
-                        >
-                            PT Makmur Jaya
-                        </x-timeline.item>
-
-                    </div>
-
-                </x-ui.section-card>
+                @include(
+                    'supervisor.dashboard.partials.realtime-activity'
+                )
 
             </div>
 
@@ -172,6 +79,18 @@
 
     </div>
 
-</x-app-layout>
+</x-supervisor-layout>
 
 <x-supervisor.approval-detail />
+
+@include(
+    'supervisor.dashboard.scripts.polling-manager'
+)
+
+@include(
+    'supervisor.dashboard.scripts.dashboard-state'
+)
+
+@include(
+    'supervisor.dashboard.scripts.dashboard-realtime'
+)

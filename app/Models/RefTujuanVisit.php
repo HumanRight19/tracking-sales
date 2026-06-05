@@ -12,7 +12,10 @@ class RefTujuanVisit extends Model
     protected $table = 'ref_tujuan_visit';
 
     public $incrementing = false;
+
     protected $keyType = 'string';
+
+    protected $primaryKey = 'id';
 
     protected $fillable = [
         'nama_tujuan',

@@ -11,30 +11,104 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('daprok_developer', function (Blueprint $table) {
+
             $table->uuid('id')->primary();
 
-            $table->uuid('id_daprok')->unique(); // 1–1
+            $table->uuid('id_daprok')->unique();
+
+            /*
+            |--------------------------------------------------------------------------
+            | BASIC INFORMATION
+            |--------------------------------------------------------------------------
+            */
 
             $table->string('nama_developer');
-            $table->string('lokasi');
-
-            $table->string('tipe_unit')->nullable();
-            $table->integer('jumlah_unit')->nullable();
-            $table->bigInteger('harga_unit')->nullable();
-
-            $table->string('status_legalitas')->nullable();
-            $table->date('tanggal_update_harga')->nullable();
 
             $table->string('nama_pic');
-            $table->string('no_telp_pic');
 
-            $table->string('status'); // aktif / nonaktif
-            $table->string('keterangan'); // pks / proses
+            $table->string('no_telp_pic', 25);
 
-            $table->decimal('latitude', 10, 7)->nullable();
-            $table->decimal('longitude', 10, 7)->nullable();
+            /*
+            |--------------------------------------------------------------------------
+            | LOCATION
+            |--------------------------------------------------------------------------
+            */
+
+            $table->text('alamat');
+
+            $table->decimal('latitude', 11, 8)
+                ->nullable();
+
+            $table->decimal('longitude', 11, 8)
+                ->nullable();
+
+            $table->decimal('radius_toleransi_meter', 8, 2)
+                ->default(150);
+
+            /*
+            |--------------------------------------------------------------------------
+            | PROPERTY INFORMATION
+            |--------------------------------------------------------------------------
+            */
+
+            $table->string('tipe_unit')
+                ->nullable();
+
+            $table->unsignedInteger('jumlah_unit')
+                ->nullable();
+
+            $table->bigInteger('harga_unit')
+                ->nullable();
+
+            /*
+            |--------------------------------------------------------------------------
+            | LEGALITY
+            |--------------------------------------------------------------------------
+            */
+
+            $table->string('status_legalitas')
+                ->nullable();
+
+            $table->date('tanggal_update_harga')
+                ->nullable();
+
+            /*
+            |--------------------------------------------------------------------------
+            | BUSINESS STATUS
+            |--------------------------------------------------------------------------
+            */
+
+            $table->string('status');
+
+            $table->text('keterangan')
+                ->nullable();
+
+            /*
+            |--------------------------------------------------------------------------
+            | OPERATIONAL
+            |--------------------------------------------------------------------------
+            */
+
+            $table->timestamp('last_visit_at')
+                ->nullable();
 
             $table->timestamps();
+
+            /*
+            |--------------------------------------------------------------------------
+            | INDEX
+            |--------------------------------------------------------------------------
+            */
+
+            $table->index('status');
+
+            $table->index('last_visit_at');
+
+            /*
+            |--------------------------------------------------------------------------
+            | FOREIGN KEY
+            |--------------------------------------------------------------------------
+            */
 
             $table->foreign('id_daprok')
                 ->references('id')

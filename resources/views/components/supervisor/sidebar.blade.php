@@ -79,7 +79,7 @@
         <x-supervisor.sidebar-link
             route="supervisor.monitoring.lkh"
             icon="clipboard-document-check"
-            label="Monitoring LKH"
+            label="Heatmap Monitoring"
         />
 
         <x-supervisor.sidebar-link

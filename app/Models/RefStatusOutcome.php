@@ -12,12 +12,36 @@ class RefStatusOutcome extends Model
     protected $table = 'ref_status_outcome';
 
     protected $primaryKey = 'id';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
-        'status_outcome',
+
+        'kode_outcome',
+
+        'nama_outcome',
+
+        'is_active',
     ];
 
-    public $timestamps = false;
+    protected $casts = [
+
+        'is_active' => 'boolean',
+    ];
+
+    /*
+    |--------------------------------------------------------------------------
+    | RELATIONS
+    |--------------------------------------------------------------------------
+    */
+
+    public function rkh()
+    {
+        return $this->hasMany(
+            Rkh::class,
+            'id_ref_status_outcome'
+        );
+    }
 }

@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
+use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
 class RefRole extends Model
 {
-    use HasUuids;
+    use HasUuid;
 
     protected $table = 'ref_role';
 
@@ -17,15 +17,25 @@ class RefRole extends Model
 
     protected $keyType = 'string';
 
-    public $timestamps = false;
-
     protected $fillable = [
+
+        'kode_role',
+
         'nama_role',
+
+        'is_active',
     ];
 
-    // =========================================
-    // RELATION
-    // =========================================
+    protected $casts = [
+
+        'is_active' => 'boolean',
+    ];
+
+    /*
+    |--------------------------------------------------------------------------
+    | RELATIONS
+    |--------------------------------------------------------------------------
+    */
 
     public function users()
     {

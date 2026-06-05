@@ -1,4 +1,4 @@
-<x-layout.supervisor>
+<x-supervisor-layout>
 
     <div class="space-y-6">
 
@@ -16,4 +16,4 @@
 
     </div>
 
-</x-layout.supervisor>
+</x-supervisor-layout>
