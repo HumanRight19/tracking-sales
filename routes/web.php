@@ -7,6 +7,7 @@ use App\Http\Controllers\SupervisorExportController;
 
 use App\Http\Controllers\Supervisor\ApprovalRkhController;
 use App\Http\Controllers\Supervisor\SupervisorDashboardController;
+use App\Http\Controllers\Supervisor\MonitoringRkhController;
 
 /*
 |--------------------------------------------------------------------------
@@ -141,10 +142,10 @@ Route::middleware([
         });
 
     /*
-|--------------------------------------------------------------------------
-| SUPERVISOR
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | SUPERVISOR
+    |--------------------------------------------------------------------------
+    */
 
     Route::prefix('supervisor')
 
@@ -215,31 +216,51 @@ Route::middleware([
                 [SupervisorDashboardController::class, 'approvalWorkspace']
             )->name('approval.index');
 
+            Route::get(
+
+                '/approval/{rkh}/history',
+
+                [
+                    ApprovalRkhController::class,
+                    'history'
+                ]
+
+            )->name(
+                    'approval.history'
+                );
+
             /*
             |--------------------------------------------------------------------------
             | APPROVAL ACTIONS
             |--------------------------------------------------------------------------
             */
 
-            Route::post(
-                '/approval/approve',
-                [ApprovalRkhController::class, 'approve']
-            )->name('approval.approve');
+            Route::prefix('approval')
+                ->name('approval.')
+                ->group(function () {
 
-            Route::post(
-                '/approval/revision',
-                [ApprovalRkhController::class, 'revision']
-            )->name('approval.revision');
+                    // Route::get('/', ...)->name('index');
+        
+                    Route::post(
+                        '/approve',
+                        [ApprovalRkhController::class, 'approve']
+                    )->name('approve');
 
-            Route::post(
-                '/approval/reject',
-                [ApprovalRkhController::class, 'reject']
-            )->name('approval.reject');
+                    Route::post(
+                        '/revision',
+                        [ApprovalRkhController::class, 'revision']
+                    )->name('revision');
 
-            Route::get(
-                '/approval/polling',
-                [ApprovalRkhController::class, 'polling']
-            )->name('approval.polling');
+                    Route::post(
+                        '/reject',
+                        [ApprovalRkhController::class, 'reject']
+                    )->name('reject');
+
+                    Route::get(
+                        '/polling',
+                        [ApprovalRkhController::class, 'polling']
+                    )->name('polling');
+                });
 
             /*
             |--------------------------------------------------------------------------
@@ -253,19 +274,34 @@ Route::middleware([
 
                 ->group(function () {
 
-                    Route::view(
+                    Route::get(
                         '/rkh',
-                        'supervisor.monitoring.rkh'
+                        [MonitoringRkhController::class, 'index']
                     )->name('rkh');
+
+                    Route::get(
+                        '/rkh/polling',
+                        [MonitoringRkhController::class, 'polling']
+                    )->name('rkh.polling');
+
+                    Route::get(
+                        '/rkh/{id}/timeline',
+                        [MonitoringRkhController::class, 'timeline']
+                    )->name('rkh.timeline');
+
+                    Route::get(
+                        '/rkh/{id}',
+                        [MonitoringRkhController::class, 'show']
+                    )->name('rkh.show');
 
                     Route::view(
                         '/lkh',
-                        'supervisor.monitoring.lkh'
+                        'supervisor.monitoring.lkh.index'
                     )->name('lkh');
 
                     Route::view(
                         '/map',
-                        'supervisor.monitoring.map'
+                        'supervisor.monitoring.map.index'
                     )->name('map');
                 });
 

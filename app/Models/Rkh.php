@@ -16,6 +16,7 @@ use App\Models\RefTujuanVisit;
 use Illuminate\Database\Eloquent\Builder;
 use App\Support\ApprovalStatus;
 use App\Support\StatusProses;
+use App\Support\StatusOutcome;
 
 class Rkh extends Model
 {
@@ -295,13 +296,19 @@ class Rkh extends Model
     }
 
     public function scopePendingApproval(
-        Builder $query,
-        string $approvalStatus
+        Builder $query
     ): Builder {
 
-        return $query->where(
-            'id_ref_approval_status',
-            $approvalStatus
+        return $query->whereHas(
+
+            'approvalStatus',
+
+            fn($query) =>
+
+            $query->where(
+                'kode_status',
+                ApprovalStatus::PENDING
+            )
         );
     }
 
@@ -370,11 +377,136 @@ class Rkh extends Model
         );
     }
 
+    public function scopeTerjadwal(
+        Builder $query
+    ): Builder {
+
+        return $query->whereHas(
+
+            'statusProses',
+
+            fn($query) =>
+
+            $query->where(
+                'kode_status',
+                StatusProses::TERJADWAL
+            )
+        );
+    }
+
+    public function scopeProses(
+        Builder $query
+    ): Builder {
+
+        return $query->whereHas(
+
+            'statusProses',
+
+            fn($query) =>
+
+            $query->where(
+                'kode_status',
+                StatusProses::PROSES
+            )
+        );
+    }
+
+    public function scopeSelesai(
+        Builder $query
+    ): Builder {
+
+        return $query->whereHas(
+
+            'statusProses',
+
+            fn($query) =>
+
+            $query->where(
+                'kode_status',
+                StatusProses::SELESAI
+            )
+        );
+    }
+
+    public function scopeJadwalUlang(
+        Builder $query
+    ): Builder {
+
+        return $query->whereHas(
+
+            'statusProses',
+
+            fn($query) =>
+
+            $query->where(
+                'kode_status',
+                StatusProses::JADWAL_ULANG
+            )
+        );
+    }
+
+    public function scopeListMerah(
+        Builder $query
+    ): Builder {
+
+        return $query->whereHas(
+
+            'statusOutcome',
+
+            fn($query) =>
+
+            $query->where(
+                'kode_outcome',
+                StatusOutcome::LIST_MERAH
+            )
+        );
+    }
+
+    public function scopeClosing(
+        Builder $query
+    ): Builder {
+
+        return $query->whereHas(
+
+            'statusOutcome',
+
+            fn($query) =>
+
+            $query->where(
+                'kode_outcome',
+                StatusOutcome::CLOSING
+            )
+        );
+    }
+
+    public function scopeDibatalkan(
+        Builder $query
+    ): Builder {
+
+        return $query->whereHas(
+
+            'statusProses',
+
+            fn($query) =>
+
+            $query->where(
+                'kode_status',
+                StatusProses::DIBATALKAN
+            )
+        );
+    }
+
     /*
     |--------------------------------------------------------------------------
     | HELPERS
     |--------------------------------------------------------------------------
     */
+
+    public function isDibatalkan(): bool
+    {
+        return $this->statusProses?->kode_status
+            === StatusProses::DIBATALKAN;
+    }
 
     public function isClosing(): bool
     {

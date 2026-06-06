@@ -1,6 +1,89 @@
+@php
+use App\Support\ApprovalStatus;
+@endphp
+
 <x-supervisor-layout>
 
-    <div class="space-y-6">
+    <div 
+        x-data="approvalWorkspace({
+
+            stats: @js($stats),
+
+            approvals: @js(
+
+                $approvals->map(function ($approval) {
+
+                    return [
+
+                        'id' => $approval->id,
+
+                        'uuid' => $approval->uuid,
+
+                        'sales' =>
+                            $approval->user?->name,
+
+                        'company' =>
+                            $approval->daprok?->nama_instansi,
+
+                        'date' =>
+                            optional(
+                                $approval->tanggal_rencana_pelaksanaan
+                            )?->format('d M Y'),
+
+                        'follow_up' =>
+                            $approval->level_follow_up,
+
+                        'note' =>
+                            $approval->catatan_sales,
+
+                        'approval_status' =>
+                            $approval->approvalStatus?->kode_status,
+
+                        'approval_badge' => match (
+                            $approval->approvalStatus?->kode_status
+                        ) {
+
+                            ApprovalStatus::APPROVED
+                                => 'approved',
+
+                            ApprovalStatus::REJECTED
+                                => 'rejected',
+
+                            ApprovalStatus::REVISION
+                                => 'revision',
+
+                            default
+                                => 'pending_approval',
+                        },
+
+                        'approve_url' =>
+                            route('supervisor.approval.approve'),
+
+                        'reject_url' =>
+                            route('supervisor.approval.reject'),
+
+                        'revision_url' =>
+                            route('supervisor.approval.revision'),
+                    ];
+
+                })
+
+            ),
+
+            selected: @js($selectedApproval?->uuid),
+
+        })"
+
+        x-init="
+            if(selectedApproval){
+                loadHistory(selectedApproval.id)
+            }
+
+            startPolling()
+        "
+
+        class="space-y-6"
+    >
 
         {{-- ===================================================== --}}
         {{-- HEADER --}}
@@ -148,28 +231,28 @@
 
             <x-cards.stat-card
                 title="Pending Approval"
-                ::value="stats.pending"
+                :value="$stats['pending']"
                 icon="clipboard-document-check"
                 color="amber"
             />
 
             <x-cards.stat-card
                 title="Approved"
-                ::value="stats.approved"
+                :value="$stats['approved']"
                 icon="check-badge"
                 color="emerald"
             />
 
             <x-cards.stat-card
                 title="Rejected"
-                ::value="stats.rejected"
+                :value="$stats['rejected']"
                 icon="x-circle"
                 color="red"
             />
 
             <x-cards.stat-card
                 title="Revision"
-                ::value="stats.revision"
+                :value="$stats['revision']"
                 icon="arrow-path"
                 color="blue"
             />
@@ -181,84 +264,6 @@
         {{-- ===================================================== --}}
 
         <div
-
-            x-data="approvalWorkspace({
-
-                stats: @js($stats),
-
-                approvals: @js(
-
-                    $approvals->map(function ($approval) {
-
-                        return [
-
-                            'id' => $approval->id,
-
-                            'uuid' => $approval->uuid,
-
-                            'sales' =>
-                                $approval->user?->nama_user,
-
-                            'company' =>
-                                $approval->daprok?->nama_instansi,
-
-                            'date' =>
-                                optional(
-                                    $approval->tanggal_rencana_pelaksanaan
-                                )?->format('d M Y'),
-
-                            'follow_up' =>
-                                $approval->level_follow_up,
-
-                            'note' =>
-                                $approval->catatan_sales,
-
-                            'approval_status' =>
-                                $approval->id_ref_approval_status,
-
-                            'approval_badge' => match (
-                                $approval->id_ref_approval_status
-                            ) {
-
-                                'APPROVED' =>
-                                    'approved',
-
-                                'REJECTED' =>
-                                    'rejected',
-
-                                'REVISION' =>
-                                    'revision',
-
-                                default =>
-                                    'pending_approval',
-                            },
-
-                            'approve_url' => route(
-                                'supervisor.approval.approve',
-                                $approval
-                            ),
-
-                            'reject_url' => route(
-                                'supervisor.approval.reject',
-                                $approval
-                            ),
-
-                            'revision_url' => route(
-                                'supervisor.approval.revision',
-                                $approval
-                            ),
-                        ];
-                    })
-                ),
-
-                selected: @js(
-                    $selectedApproval?->uuid
-                ),
-
-            })"
-
-            x-init="startPolling()"
-
             class="
                 grid gap-6
                 xl:grid-cols-[420px_minmax(0,1fr)]
@@ -269,37 +274,56 @@
             <div class="space-y-4">
 
                 <template
-                    x-for="approval in approvals"
-                    :key="approval.uuid"
+                    x-if="approvals.length === 0"
                 >
-
-                    <div
-
-                        x-on:click="
-                            selectApproval(approval)
-                        "
-
-                        x-bind:class="
-                            selectedApproval?.uuid === approval.uuid
-                            ? 'ring-2 ring-emerald-500 scale-[0.98]'
-                            : ''
-                        "
-
-                        class="
-                            cursor-pointer rounded-3xl
-                            transition-all duration-200
-                        "
-                    >
-
-                        <x-supervisor.approval-card
-                            ::sales="approval.sales"
-                            ::company="approval.company"
-                        />
-
-                    </div>
-
+                    <x-ui.empty-state
+                        title="Tidak ada approval"
+                        description="Belum ada RKH yang memerlukan persetujuan."
+                        icon="clipboard-document-check"
+                    />
                 </template>
 
+                <template
+                    x-if="approvals.length > 0"
+                >
+
+                    <div class="space-y-4">
+                        <template
+                            x-for="approval in approvals"
+                            :key="approval.uuid"
+                        >
+
+                            <div
+
+                                x-on:click="
+                                    selectApproval(approval)
+                                "
+
+                                x-bind:class="
+                                    selectedApproval?.uuid === approval.uuid
+                                    ? 'ring-2 ring-emerald-500 scale-[0.98]'
+                                    : ''
+                                "
+
+                                class="
+                                    cursor-pointer rounded-3xl
+                                    transition-all duration-200
+                                "
+                            >
+
+                                <x-supervisor.approval-card
+                                    x-bind:sales="approval.sales"
+                                    x-bind:company="approval.company"
+                                    x-bind:date="approval.date"
+                                    x-bind:follow-up="approval.follow_up"
+                                    x-bind:status="approval.approval_badge"
+                                />
+
+                            </div>
+
+                        </template>
+                    </div>
+                </template>    
             </div>
 
             {{-- RIGHT SIDE --}}
@@ -347,9 +371,16 @@
 
                                 </div>
 
-                                <x-badges.status
-                                    ::status="selectedApproval.approval_badge"
-                                />
+                                <span
+                                    x-text="selectedApproval.approval_status"
+                                    class="
+                                        rounded-full
+                                        px-3 py-1
+                                        text-xs
+                                        font-semibold
+                                        bg-slate-100
+                                    "
+                                ></span>
 
                             </div>
 
@@ -362,6 +393,55 @@
                                 title="Informasi Kunjungan"
                                 description="Detail pengajuan RKH"
                             >
+                                <x-forms.section
+                                    title="Riwayat Approval"
+                                    description="Histori keputusan supervisor"
+                                >
+
+                                    <div class="space-y-3">
+
+                                        <template
+                                            x-for="item in history"
+                                            :key="item.id"
+                                        >
+
+                                            <div
+                                                class="
+                                                    rounded-2xl
+                                                    border border-default
+                                                    p-4
+                                                "
+                                            >
+
+                                                <div class="flex justify-between">
+
+                                                    <span
+                                                        class="font-semibold"
+                                                        x-text="item.approval_action"
+                                                    ></span>
+
+                                                    <span
+                                                        class="text-xs text-muted"
+                                                        x-text="item.acted_at"
+                                                    ></span>
+
+                                                </div>
+
+                                                <p
+                                                    class="mt-2 text-sm"
+                                                    x-text="
+                                                        item.approval_note
+                                                        ?? '-'
+                                                    "
+                                                ></p>
+
+                                            </div>
+
+                                        </template>
+
+                                    </div>
+
+                                </x-forms.section>
 
                                 <div class="grid gap-4 lg:grid-cols-2">
 
@@ -472,6 +552,12 @@
 
                                 @csrf
 
+                                <input
+                                    type="hidden"
+                                    name="id_rkh"
+                                    x-bind:value="selectedApproval?.id"
+                                >
+
                                 <button
                                     type="submit"
                                     x-bind:disabled="loading"
@@ -572,6 +658,12 @@
 
                         @csrf
 
+                        <input
+                            type="hidden"
+                            name="id_rkh"
+                            x-bind:value="selectedApproval?.id"
+                        >
+
                         <textarea
                             name="note"
                             required
@@ -670,18 +762,38 @@
 
                 selectedApproval,
 
+                history: [],
+
                 loading: false,
 
                 modal: {
-
                     open: false,
-
                     type: null,
+                },
+
+                async loadHistory(id) {
+
+                    try {
+
+                        const response =
+                            await fetch(
+                                `/supervisor/approval/history?id_rkh=${id}`
+                            );
+
+                        this.history =
+                            await response.json();
+
+                    } catch (error) {
+
+                        console.error(error);
+                    }
                 },
 
                 selectApproval(data) {
 
                     this.selectedApproval = data;
+
+                    this.loadHistory(data.id);
                 },
 
                 openModal(type) {
@@ -743,6 +855,12 @@
 
                                     this.selectedApproval =
                                         freshApproval;
+                                }
+
+                                if (!freshApproval) {
+                                    this.selectedApproval =
+                                        result.approvals[0]
+                                        ?? null;
                                 }
                             }
 

@@ -5,16 +5,18 @@ use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
 use App\Models\Rkh;
 use App\Services\Rkh\ApprovalRkhService;
+use App\Services\Rkh\ApprovalHistoryService;
+use App\Http\Requests\Supervisor\ApprovalDecisionRequest;
 use App\Support\ApprovalStatus;
-use Illuminate\Http\Request;
+// use Illuminate\Http\Request; --- IGNORE ---
 
 class ApprovalRkhController extends Controller
 {
     /*
-|--------------------------------------------------------------------------
-| POLLING
-|--------------------------------------------------------------------------
-*/
+    |--------------------------------------------------------------------------
+    | POLLING
+    |--------------------------------------------------------------------------
+    */
 
     public function polling(): JsonResponse
     {
@@ -94,6 +96,11 @@ class ApprovalRkhController extends Controller
                         'supervisor.approval.revision',
                         $approval
                     ),
+
+                    'history_url' => route(
+                        'supervisor.approval.history',
+                        $approval
+                    ),
                 ];
             });
 
@@ -127,10 +134,19 @@ class ApprovalRkhController extends Controller
     }
 
     public function approve(
-        Request $request,
-        Rkh $rkh,
+        ApprovalDecisionRequest $request,
         ApprovalRkhService $service,
     ) {
+        $rkh = Rkh::query()
+
+            ->with([
+                'approvalStatus',
+            ])
+
+            ->findOrFail(
+                $request->id_rkh
+            );
+
         $this->authorize(
             'approve',
             $rkh
@@ -156,10 +172,19 @@ class ApprovalRkhController extends Controller
     }
 
     public function revision(
-        Request $request,
-        Rkh $rkh,
+        ApprovalDecisionRequest $request,
         ApprovalRkhService $service,
     ) {
+        $rkh = Rkh::query()
+
+            ->with([
+                'approvalStatus',
+            ])
+
+            ->findOrFail(
+                $request->id_rkh
+            );
+
         $this->authorize(
             'requestRevision',
             $rkh
@@ -185,10 +210,19 @@ class ApprovalRkhController extends Controller
     }
 
     public function reject(
-        Request $request,
-        Rkh $rkh,
+        ApprovalDecisionRequest $request,
         ApprovalRkhService $service,
     ) {
+        $rkh = Rkh::query()
+
+            ->with([
+                'approvalStatus',
+            ])
+
+            ->findOrFail(
+                $request->id_rkh
+            );
+
         $this->authorize(
             'reject',
             $rkh
@@ -243,5 +277,23 @@ class ApprovalRkhController extends Controller
                     auth()->id()
                 )
             );
+    }
+
+    public function history(
+        Rkh $rkh,
+        ApprovalHistoryService $service,
+    ): JsonResponse {
+
+        $this->authorize(
+            'view',
+            $rkh
+        );
+
+        return response()->json(
+
+            $service->history(
+                $rkh
+            )
+        );
     }
 }
